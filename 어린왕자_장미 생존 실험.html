@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>어린왕자의 장미 우주 생존 실험</title>
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+    color:white;
+    text-align:center;
+    background:
+        radial-gradient(circle at 20% 20%,rgba(255,255,255,.35) 0 1px,transparent 2px),
+        radial-gradient(circle at 80% 30%,rgba(255,255,255,.3) 0 1px,transparent 2px),
+        radial-gradient(circle at 40% 70%,rgba(255,255,255,.25) 0 1px,transparent 2px),
+        linear-gradient(180deg,#050014 0%,#12002b 48%,#020008 100%);
+    overflow-x:hidden;
+}
+.container{
+    width:min(92vw,560px);
+    margin:0 auto;
+    padding:28px 0 38px;
+}
+.title{
+    margin:8px 0;
+    font-size:28px;
+    line-height:1.25;
+    font-weight:800;
+    text-shadow:0 0 12px rgba(255,255,255,.35);
+}
+.subtitle{
+    margin:0 0 18px;
+    color:#d8d1ff;
+    font-size:14px;
+    line-height:1.45;
+}
+.banner{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:8px;
+    margin:12px auto;
+}
+.tab{
+    padding:11px 6px;
+    border-radius:14px;
+    background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.14);
+    font-size:13px;
+    font-weight:800;
+    color:#d8d1ff;
+}
+.tab.active{
+    background:linear-gradient(180deg,#ff6682,#d93662);
+    color:white;
+    box-shadow:0 0 18px rgba(255,79,123,.35);
+}
+.screen{display:none}
+.screen.active{display:block}
+.space-box{
+    position:relative;
+    margin:18px auto;
+    height:230px;
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:24px;
+    background:
+        radial-gradient(circle at 50% 105%,rgba(147,90,255,.35),transparent 42%),
+        rgba(255,255,255,.07);
+    box-shadow:0 14px 38px rgba(0,0,0,.35),inset 0 0 30px rgba(255,255,255,.05);
+    overflow:hidden;
+}
+.planet{
+    position:absolute;
+    width:170px;
+    height:45px;
+    left:50%;
+    bottom:18px;
+    transform:translateX(-50%);
+    border-radius:50%;
+    background:linear-gradient(180deg,#6244aa,#2d195e);
+    box-shadow:0 0 25px rgba(129,89,255,.5);
+}
+.rose{
+    position:absolute;
+    left:50%;
+    bottom:55px;
+    transform:translateX(-50%);
+    font-size:86px;
+    transition:transform .35s,filter .35s,opacity .35s;
+}
+.cover{
+    position:absolute;
+    left:50%;
+    bottom:54px;
+    transform:translateX(-50%);
+    width:128px;
+    height:140px;
+    border:3px solid rgba(190,235,255,.75);
+    border-bottom:6px solid rgba(190,235,255,.8);
+    border-radius:65px 65px 18px 18px;
+    background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(180,230,255,.08));
+    box-shadow:0 0 22px rgba(160,230,255,.45);
+    display:none;
+    pointer-events:none;
+}
+.cover.on{display:block}
+.panel{
+    margin:14px auto;
+    padding:16px;
+    border-radius:20px;
+    background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 10px 24px rgba(0,0,0,.25);
+}
+.label-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:8px;
+    font-size:15px;
+}
+.bar{
+    width:100%;
+    height:22px;
+    background:rgba(0,0,0,.35);
+    border-radius:999px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.12);
+}
+.fill{
+    height:100%;
+    width:100%;
+    background:linear-gradient(90deg,#55e07a,#ffe76a,#ff5d6c);
+    border-radius:999px;
+    transition:width .35s;
+}
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:12px;
+}
+.stat{
+    padding:10px;
+    border-radius:14px;
+    background:rgba(0,0,0,.22);
+    font-size:14px;
+}
+.stat strong{
+    display:block;
+    font-size:18px;
+    margin-top:4px;
+}
+.status{
+    margin-top:12px;
+    padding:12px;
+    border-radius:14px;
+    background:rgba(255,255,255,.1);
+    font-size:17px;
+    font-weight:700;
+}
+button{
+    border:0;
+    border-radius:16px;
+    padding:14px 10px;
+    font-size:15px;
+    font-weight:700;
+    color:white;
+    background:linear-gradient(180deg,#ff6682,#d93662);
+    box-shadow:0 6px 0 #8f1f3d,0 10px 18px rgba(0,0,0,.3);
+    cursor:pointer;
+    touch-action:manipulation;
+    width:100%;
+    margin-top:10px;
+}
+button:active{
+    transform:translateY(4px);
+    box-shadow:0 2px 0 #8f1f3d,0 4px 10px rgba(0,0,0,.3);
+}
+button.secondary{
+    background:linear-gradient(180deg,#7d6bff,#4636c9);
+    box-shadow:0 6px 0 #281c85,0 10px 18px rgba(0,0,0,.3);
+}
+.result{
+    font-size:14px;
+    line-height:1.5;
+    color:#fff1b8;
+    min-height:42px;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+    overflow:hidden;
+    border-radius:14px;
+}
+th,td{
+    border:1px solid rgba(255,255,255,.2);
+    padding:10px 6px;
+    font-size:13px;
+}
+th{
+    background:#4636c9;
+    color:white;
+}
+td{
+    background:rgba(0,0,0,.22);
+}
+.graph-wrap{
+    margin-top:14px;
+    padding:10px;
+    border-radius:18px;
+    background:rgba(0,0,0,.22);
+}
+canvas{
+    width:100%;
+    max-width:520px;
+    height:auto;
+    border-radius:14px;
+    background:#0b0020;
+}
+.small{
+    font-size:12px;
+    color:#d8d1ff;
+    line-height:1.5;
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <h1 class="title">🌌 어린왕자의 장미<br>우주 생존 실험</h1>
+    <p class="subtitle">덮개 유무에 따라 장미의 생존률, 수분, 상태 변화를 자동으로 비교합니다. 이번 버전은 관찰 시간이 더 길게 조정되었습니다.</p>
+
+    <div class="banner">
+        <div class="tab active" id="tab1">1화면<br>덮개 없음</div>
+        <div class="tab" id="tab2">2화면<br>덮개 있음</div>
+        <div class="tab" id="tab3">결과<br>표·그래프</div>
+    </div>
+
+    <section class="screen active" id="screen1">
+        <div class="space-box">
+            <div class="cover" id="cover1"></div>
+            <div class="rose" id="rose1">🌹</div>
+            <div class="planet"></div>
+        </div>
+
+        <div class="panel">
+            <div class="label-row">
+                <span>생존률</span>
+                <strong id="lifeText1">100%</strong>
+            </div>
+            <div class="bar"><div class="fill" id="lifeBar1"></div></div>
+
+            <div class="grid">
+                <div class="stat">⏱ 시간<strong><span id="time1">0</span>초</strong></div>
+                <div class="stat">💧 수분<strong><span id="water1">100</span>%</strong></div>
+                <div class="stat">🌡 온도<strong><span id="temp1">-120</span>℃</strong></div>
+                <div class="stat">🫧 덮개<strong>없음</strong></div>
+            </div>
+
+            <div class="status" id="status1">정상 상태</div>
+        </div>
+
+        <div class="panel">
+            <div class="result" id="result1">실험 시작 버튼을 누르면 1화면 실험이 자동으로 진행됩니다.</div>
+            <button onclick="startAll()" id="startBtn">실험 시작</button>
+            <button class="secondary" onclick="resetAll()">실험 초기화</button>
+        </div>
+    </section>
+
+    <section class="screen" id="screen2">
+        <div class="space-box">
+            <div class="cover on" id="cover2"></div>
+            <div class="rose" id="rose2">🌹</div>
+            <div class="planet"></div>
+        </div>
+
+        <div class="panel">
+            <div class="label-row">
+                <span>생존률</span>
+                <strong id="lifeText2">100%</strong>
+            </div>
+            <div class="bar"><div class="fill" id="lifeBar2"></div></div>
+
+            <div class="grid">
+                <div class="stat">⏱ 시간<strong><span id="time2">0</span>초</strong></div>
+                <div class="stat">💧 수분<strong><span id="water2">100</span>%</strong></div>
+                <div class="stat">🌡 온도<strong><span id="temp2">-35</span>℃</strong></div>
+                <div class="stat">🫧 덮개<strong>있음</strong></div>
+            </div>
+
+            <div class="status" id="status2">정상 상태</div>
+        </div>
+
+        <div class="panel">
+            <div class="result" id="result2">1화면 실험이 끝나면 2화면 실험이 자동으로 시작됩니다.</div>
+        </div>
+    </section>
+
+    <section class="screen" id="screen3">
+        <div class="panel">
+            <h2 style="margin-top:0;">실험 결과 표</h2>
+            <table>
+                <tr>
+                    <th>구분</th>
+                    <th>1화면<br>덮개 없음</th>
+                    <th>2화면<br>덮개 있음</th>
+                </tr>
+                <tr>
+                    <td>최종 시간</td>
+                    <td id="rTime1">-</td>
+                    <td id="rTime2">-</td>
+                </tr>
+                <tr>
+                    <td>최종 생존률</td>
+                    <td id="rLife1">-</td>
+                    <td id="rLife2">-</td>
+                </tr>
+                <tr>
+                    <td>최종 수분</td>
+                    <td id="rWater1">-</td>
+                    <td id="rWater2">-</td>
+                </tr>
+                <tr>
+                    <td>온도</td>
+                    <td>-120℃</td>
+                    <td>-35℃</td>
+                </tr>
+                <tr>
+                    <td>장미 상태</td>
+                    <td id="rStatus1">-</td>
+                    <td id="rStatus2">-</td>
+                </tr>
+            </table>
+
+            <div class="graph-wrap">
+                <canvas id="graph" width="520" height="260"></canvas>
+                <div class="small">빨강: 덮개 없음 / 초록: 덮개 있음</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="result" id="finalConclusion">
+                결론은 실험 종료 후 자동으로 표시됩니다.
+            </div>
+            <button class="secondary" onclick="resetAll()">다시 실험하기</button>
+        </div>
+    </section>
+</div>
+
+<script>
+let exp1, exp2;
+let running = false;
+let timer = null;
+
+function createExperiment(hasCover){
+    return {
+        hasCover: hasCover,
+        time: 0,
+        life: 100,
+        water: 100,
+        temp: hasCover ? -35 : -120,
+        status: "정상 상태",
+        data: [{time:0, life:100}],
+        finished: false
+    };
+}
+
+function clamp(v,min,max){
+    return Math.max(min, Math.min(max, v));
+}
+
+function setTab(n){
+    for(let i=1;i<=3;i++){
+        document.getElementById("screen"+i).classList.remove("active");
+        document.getElementById("tab"+i).classList.remove("active");
+    }
+    document.getElementById("screen"+n).classList.add("active");
+    document.getElementById("tab"+n).classList.add("active");
+}
+
+function getStatus(life){
+    if(life > 70) return "정상 상태";
+    if(life > 40) return "잎이 처지기 시작함";
+    if(life > 0) return "심하게 시들고 있음";
+    return "생존 불가";
+}
+
+function step(exp){
+    if(exp.finished) return;
+
+    exp.time += 10;
+
+    if(exp.hasCover){
+        exp.life -= 3;
+        exp.water -= 2;
+        exp.temp = -35;
+    }else{
+        exp.life -= 9;
+        exp.water -= 7;
+        exp.temp = -120;
+    }
+
+    if(exp.water <= 30){
+        exp.life -= 4;
+    }
+
+    exp.life = clamp(Math.round(exp.life),0,100);
+    exp.water = clamp(Math.round(exp.water),0,100);
+    exp.status = getStatus(exp.life);
+    exp.data.push({time:exp.time, life:exp.life});
+
+    if(exp.life <= 0 || exp.time >= 180){
+        exp.finished = true;
+    }
+}
+
+function updateRose(exp, n){
+    const rose = document.getElementById("rose"+n);
+    const status = document.getElementById("status"+n);
+    const result = document.getElementById("result"+n);
+
+    document.getElementById("lifeText"+n).textContent = exp.life + "%";
+    document.getElementById("lifeBar"+n).style.width = exp.life + "%";
+    document.getElementById("time"+n).textContent = exp.time;
+    document.getElementById("water"+n).textContent = exp.water;
+    document.getElementById("temp"+n).textContent = exp.temp;
+    status.textContent = exp.status;
+
+    if(exp.life > 70){
+        rose.textContent = "🌹";
+        rose.style.filter = "none";
+        rose.style.opacity = "1";
+        rose.style.transform = "translateX(-50%) scale(1)";
+        result.textContent = exp.hasCover
+            ? "유리 덮개가 있어 수분 손실과 온도 피해가 줄어듭니다."
+            : "덮개가 없어 장미가 진공과 극저온에 직접 노출됩니다.";
+    }else if(exp.life > 40){
+        rose.textContent = "🌹";
+        rose.style.filter = "saturate(.7)";
+        rose.style.opacity = ".9";
+        rose.style.transform = "translateX(-50%) scale(.96) rotate(-4deg)";
+        result.textContent = "수분이 줄어들면서 잎이 처지기 시작합니다.";
+    }else if(exp.life > 0){
+        rose.textContent = "🥀";
+        rose.style.filter = "saturate(.55)";
+        rose.style.opacity = ".78";
+        rose.style.transform = "translateX(-50%) scale(.9) rotate(-8deg)";
+        result.textContent = "수분 부족과 극단적 온도 때문에 장미가 심하게 시들고 있습니다.";
+    }else{
+        rose.textContent = "⚫";
+        rose.style.filter = "grayscale(1)";
+        rose.style.opacity = ".72";
+        rose.style.transform = "translateX(-50%) scale(.82)";
+        result.textContent = "생존 불가: 우주 진공 상태에서 장미가 더 이상 버틸 수 없습니다.";
+    }
+}
+
+function startAll(){
+    if(running) return;
+
+    exp1 = createExperiment(false);
+    exp2 = createExperiment(true);
+    running = true;
+
+    document.getElementById("startBtn").textContent = "실험 진행 중...";
+    updateRose(exp1,1);
+    updateRose(exp2,2);
+    setTab(1);
+
+    runExp1();
+}
+
+function runExp1(){
+    if(!running) return;
+
+    if(!exp1.finished){
+        step(exp1);
+        updateRose(exp1,1);
+        timer = setTimeout(runExp1, 1200);
+    }else{
+        setTab(2);
+        setTimeout(runExp2, 1200);
+    }
+}
+
+function runExp2(){
+    if(!running) return;
+
+    if(!exp2.finished){
+        step(exp2);
+        updateRose(exp2,2);
+        timer = setTimeout(runExp2, 1200);
+    }else{
+        running = false;
+        showResults();
+    }
+}
+
+function showResults(){
+    setTab(3);
+
+    document.getElementById("rTime1").textContent = exp1.time + "초";
+    document.getElementById("rTime2").textContent = exp2.time + "초";
+    document.getElementById("rLife1").textContent = exp1.life + "%";
+    document.getElementById("rLife2").textContent = exp2.life + "%";
+    document.getElementById("rWater1").textContent = exp1.water + "%";
+    document.getElementById("rWater2").textContent = exp2.water + "%";
+    document.getElementById("rStatus1").textContent = exp1.status;
+    document.getElementById("rStatus2").textContent = exp2.status;
+
+    document.getElementById("finalConclusion").textContent =
+        "결론: 덮개가 없는 장미는 수분 손실과 극저온의 영향을 크게 받아 빠르게 생존률이 감소했습니다. 유리 덮개가 있는 장미는 피해 속도가 느려졌지만, 완전한 생태계가 아니므로 장기 생존은 어렵습니다.";
+
+    drawGraph();
+}
+
+function drawGraph(){
+    const canvas = document.getElementById("graph");
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle = "#0b0020";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.strokeStyle = "rgba(255,255,255,.75)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(55,210);
+    ctx.lineTo(485,210);
+    ctx.moveTo(55,30);
+    ctx.lineTo(55,210);
+    ctx.stroke();
+
+    ctx.fillStyle = "white";
+    ctx.font = "12px Arial";
+    ctx.fillText("생존률", 12, 28);
+    ctx.fillText("시간", 455, 235);
+
+    [0,25,50,75,100].forEach(v=>{
+        let y = 210 - (v/100)*180;
+        ctx.fillText(v+"", 25, y+4);
+        ctx.strokeStyle = "rgba(255,255,255,.12)";
+        ctx.beginPath();
+        ctx.moveTo(55,y);
+        ctx.lineTo(485,y);
+        ctx.stroke();
+    });
+
+    function line(data, color){
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+
+        let maxTime = Math.max(180, data[data.length-1].time);
+
+        data.forEach((d,i)=>{
+            let x = 55 + (d.time/maxTime)*430;
+            let y = 210 - (d.life/100)*180;
+
+            if(i===0) ctx.moveTo(x,y);
+            else ctx.lineTo(x,y);
+        });
+
+        ctx.stroke();
+    }
+
+    line(exp1.data, "#ff4f6d");
+    line(exp2.data, "#49d66b");
+
+    ctx.fillStyle = "#ff4f6d";
+    ctx.fillRect(340,35,20,5);
+    ctx.fillStyle = "white";
+    ctx.fillText("덮개 없음", 366, 41);
+
+    ctx.fillStyle = "#49d66b";
+    ctx.fillRect(340,58,20,5);
+    ctx.fillStyle = "white";
+    ctx.fillText("덮개 있음", 366, 64);
+}
+
+function resetAll(){
+    if(timer) clearTimeout(timer);
+    running = false;
+    exp1 = createExperiment(false);
+    exp2 = createExperiment(true);
+    document.getElementById("startBtn").textContent = "실험 시작";
+
+    updateRose(exp1,1);
+    updateRose(exp2,2);
+
+    document.getElementById("rTime1").textContent = "-";
+    document.getElementById("rTime2").textContent = "-";
+    document.getElementById("rLife1").textContent = "-";
+    document.getElementById("rLife2").textContent = "-";
+    document.getElementById("rWater1").textContent = "-";
+    document.getElementById("rWater2").textContent = "-";
+    document.getElementById("rStatus1").textContent = "-";
+    document.getElementById("rStatus2").textContent = "-";
+    document.getElementById("finalConclusion").textContent = "결론은 실험 종료 후 자동으로 표시됩니다.";
+
+    const canvas = document.getElementById("graph");
+    if(canvas.getContext){
+        canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
+    }
+
+    setTab(1);
+}
+
+resetAll();
+</script>
+</body>
+</html>
